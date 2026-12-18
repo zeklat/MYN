@@ -20,9 +20,10 @@ public partial class FeaturePage : Page
     {
         InitializeComponent();
         _feature = feature;
-        TitleText.Text = feature;
-        PrimaryButton.Content = feature switch { "Apps"=>"Add app","Games"=>"Add game","Projects"=>"New project","Tasks"=>"New task","Notes"=>"New note","Collections"=>"New collection","Files"=>"Add folder","Settings"=>($"Tracking: {(_db.GetSetting("ActivityTrackingEnabled","true")=="true"?"On":"Off")}"), _=>"Add" };
+        TitleText.Text = feature=="Search"?"Search MYN":feature;
+        PrimaryButton.Content = feature switch { "Apps"=>"Add app","Games"=>"Add game","Projects"=>"New project","Tasks"=>"New task","Notes"=>"New note","Collections"=>"New collection","Files"=>"Add folder","Search"=>"Search", "Settings"=>"Tracking: "+(_db.GetSetting("ActivityTrackingEnabled","true")=="true"?"On":"Off"), _=>"Add" };
         SecondaryButton.Content = feature=="Settings" ? ($"Tray: {(_db.GetSetting("MinimizeToTray","true")=="true"?"On":"Off")}") : "Delete selected";
+        SubtitleText.Text=feature switch{"Apps"=>"Installed applications and your custom shortcuts","Games"=>"PC games discovered from your Windows libraries","Projects"=>"Folders and workspaces you want to keep close","Tasks"=>"A fast personal task list","Notes"=>"Private local notes","Collections"=>"Custom groups for the things you use","Files"=>"Quick access to important folders","Search"=>"Find apps, games, projects, tasks and notes","Settings"=>"Personalize MYN and local privacy options",_=>"Manage your MYN library"};
         Refresh();
     }
 
@@ -30,9 +31,9 @@ public partial class FeaturePage : Page
     {
         _objects.Clear();
         if (_feature == "Apps" && _db.GetApps().Count == 0)
-        {
-            foreach (var app in AppDiscovery.Scan().Take(40)) _db.SaveApp(app);
-        }
+            foreach (var app in AppDiscovery.Scan().Take(120)) _db.SaveApp(app);
+        if (_feature == "Games" && _db.GetGames().Count == 0)
+            foreach (var game in GameDiscovery.Scan()) _db.SaveGame(game);
         IEnumerable<object> source = _feature switch
         {
             "Apps" => _db.GetApps().Cast<object>(),
@@ -42,6 +43,8 @@ public partial class FeaturePage : Page
             "Notes" => _db.GetNotes().Cast<object>(),
             "Collections" => _db.GetCollections().Cast<object>(),
             "Files" => _db.GetFolders().Cast<object>(),
+            "Search" => _db.GetApps().Cast<object>().Concat(_db.GetGames().Cast<object>()).Concat(_db.GetProjects().Cast<object>()).Concat(_db.GetTasks().Cast<object>()).Concat(_db.GetNotes().Cast<object>()),
+            "Settings" => new object[]{"Database location: "+_db.DatabasePath,"Activity tracking: "+(_db.GetSetting("ActivityTrackingEnabled","true")=="true"?"Enabled":"Disabled"),"Clipboard monitoring: "+(_db.GetSetting("ClipboardEnabled","false")=="true"?"Enabled":"Disabled"),"Minimize to tray: "+(_db.GetSetting("MinimizeToTray","true")=="true"?"Enabled":"Disabled"),"Notifications: "+(_db.GetSetting("NotificationsEnabled","true")=="true"?"Enabled":"Disabled")},
             _ => Array.Empty<object>()
         };
         var filter = SearchBox?.Text?.Trim() ?? "";
@@ -71,6 +74,8 @@ public partial class FeaturePage : Page
             FolderShortcut f=>$"{f.Name}  •  {f.Path}",
             _=>item.ToString()??""
         }).ToList();
+        EmptyText.Visibility=_objects.Count==0?Visibility.Visible:Visibility.Collapsed;
+        EmptyText.Text=_feature=="Search"&&string.IsNullOrWhiteSpace(SearchBox?.Text)?"Type to search MYN":"No items found";
     }
 
     private PromptWindow Prompt(string text,string value="") { var w=new PromptWindow(text,value){Owner=Window.GetWindow(this)}; return w; }
@@ -106,6 +111,10 @@ public partial class FeaturePage : Page
                 _db.SetSetting("ActivityTrackingEnabled",enabled?"false":"true");
                 if(System.Windows.Application.Current is App trackingApp)trackingApp.ActivityTracker.IsPaused=enabled;
                 break;
+            case "Search":
+                SearchBox.Focus();
+                SearchBox.SelectAll();
+                return;
         }
         Refresh();
     }

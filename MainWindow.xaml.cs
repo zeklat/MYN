@@ -38,10 +38,14 @@ public partial class MainWindow : Window
     {
         if(sender is not System.Windows.Controls.Button b) return;
         var name=b.Tag?.ToString() ?? "Home";
-        if(name=="Home") NavigateHome(); else if(name is "Analytics" or "Clipboard" or "Downloads" or "Startup" or "System") MainFrame.Navigate(new Phase2Page(name)); else MainFrame.Navigate(new FeaturePage(name));
+        if(name=="Home") NavigateHome();
+        else if(name=="Settings") MainFrame.Navigate(new SettingsPage());
+        else if(name=="Search") MainFrame.Navigate(new FeaturePage("Search"));
+        else if(name is "Analytics" or "Clipboard" or "Downloads" or "Startup" or "System") MainFrame.Navigate(new Phase2Page(name));
+        else MainFrame.Navigate(new FeaturePage(name));
     }
 
-    private void OpenSearch(object sender,RoutedEventArgs e) => MainFrame.Navigate(new FeaturePage("Apps"));
+    private void OpenSearch(object sender,RoutedEventArgs e) => MainFrame.Navigate(new FeaturePage("Search"));
 
     private void ToggleSidebar(object sender,RoutedEventArgs e)
     {

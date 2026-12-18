@@ -21,6 +21,7 @@
             <Style x:Key="CardTitle" TargetType="TextBlock"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/></Style>
             <Style x:Key="TextListButton" TargetType="Button"><Setter Property="Margin" Value="0,3"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
             <Style x:Key="SearchBox" TargetType="TextBox"><Setter Property="Height" Value="38"/><Setter Property="Padding" Value="12,8,12,6"/><Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/><Setter Property="Background" Value="{DynamicResource Brush.Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/><Setter Property="BorderThickness" Value="1"/></Style>
+            <Style x:Key="SettingsCard" TargetType="Border"><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="Padding" Value="18"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Background" Value="{DynamicResource Brush.Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/><Setter Property="BorderThickness" Value="1"/></Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

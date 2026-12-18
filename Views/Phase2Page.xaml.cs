@@ -16,6 +16,7 @@ public partial class Phase2Page : Page, IDisposable
     private readonly string _page;
     private readonly Database _db=new();
     private readonly DispatcherTimer _systemTimer;
+    private readonly DispatcherTimer _analyticsTimer;
     private readonly DownloadsMonitor? _downloads;
     private List<object> _objects=new();
 
@@ -27,6 +28,8 @@ public partial class Phase2Page : Page, IDisposable
         _systemTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};
         if(page=="System")_systemTimer.Tick+=(s,e)=>RefreshSystem();
         if(page=="Downloads")_downloads=new DownloadsMonitor(_db);
+        _analyticsTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(5)};
+        if(page=="Analytics"){_analyticsTimer.Tick+=(s,e)=>RefreshAnalytics();_analyticsTimer.Start();}
         Refresh();
     }
 
@@ -122,5 +125,5 @@ public partial class Phase2Page : Page, IDisposable
     private static string FormatDuration(int seconds){var span=TimeSpan.FromSeconds(seconds);return span.TotalHours>=1?$"{(int)span.TotalHours}h {span.Minutes}m":$"{span.Minutes}m {span.Seconds}s";}
     private static string FormatSize(long bytes){if(bytes<1024)return $"{bytes} B";if(bytes<1048576)return $"{bytes/1024.0:F1} KB";return $"{bytes/1048576.0:F1} MB";}
     private static string FormatBytes(ulong bytes)=>$"{bytes/1024d/1024d/1024d:F1} GB";
-    public void Dispose(){_systemTimer.Stop();_downloads?.Dispose();}
+    public void Dispose(){_systemTimer.Stop();_analyticsTimer.Stop();_downloads?.Dispose();}
 }
