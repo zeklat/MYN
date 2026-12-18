@@ -1,4 +1,4 @@
-# MYN — Personal Control Center
+# MYN - Personal Control Center
 
 MYN is a Windows desktop control center built with C# and WPF. It provides a unified workspace for organizing apps, games, projects, tasks, notes, collections, files, and system activity.
 
@@ -38,7 +38,7 @@ Or build and run from PowerShell:
 
 ```powershell
 dotnet restore
- dotnet run
+dotnet run
 ```
 
 ## Project Structure
