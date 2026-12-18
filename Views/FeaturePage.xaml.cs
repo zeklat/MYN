@@ -150,6 +150,7 @@ public partial class FeaturePage : Page
     {
         if (_isScanning) return;
         _isScanning = true;
+        ExtraButton.IsEnabled = false;
         ShowLoading("Scanning installed Windows applications...");
         try
         {
@@ -157,10 +158,15 @@ public partial class FeaturePage : Page
             await Task.Run(() => _db.SaveAppsBulk(found));
             SubtitleText.Text = $"Scanned PC — {found.Count} apps detected ({_db.GetApps().Count} in library)";
         }
+        catch (Exception ex)
+        {
+            SubtitleText.Text = $"Scan error: {ex.Message}";
+        }
         finally
         {
             _isScanning = false;
-            LoadingPanel.Visibility = Visibility.Collapsed;
+            ExtraButton.IsEnabled = true;
+            HideLoading();
         }
         Refresh();
     }
@@ -169,6 +175,7 @@ public partial class FeaturePage : Page
     {
         if (_isScanning) return;
         _isScanning = true;
+        ExtraButton.IsEnabled = false;
         ShowLoading("Scanning installed games...");
         try
         {
@@ -176,10 +183,15 @@ public partial class FeaturePage : Page
             await Task.Run(() => _db.SaveGamesBulk(found));
             SubtitleText.Text = $"Scanned PC — {found.Count} games detected ({_db.GetGames().Count} in library)";
         }
+        catch (Exception ex)
+        {
+            SubtitleText.Text = $"Scan error: {ex.Message}";
+        }
         finally
         {
             _isScanning = false;
-            LoadingPanel.Visibility = Visibility.Collapsed;
+            ExtraButton.IsEnabled = true;
+            HideLoading();
         }
         Refresh();
     }
@@ -189,6 +201,17 @@ public partial class FeaturePage : Page
         LoadingText.Text = message;
         LoadingPanel.Visibility = Visibility.Visible;
         EmptyPanel.Visibility = Visibility.Collapsed;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(0, 360, TimeSpan.FromSeconds(1))
+        {
+            RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever
+        };
+        SpinnerRotate.BeginAnimation(RotateTransform.AngleProperty, anim);
+    }
+
+    private void HideLoading()
+    {
+        SpinnerRotate.BeginAnimation(RotateTransform.AngleProperty, null);
+        LoadingPanel.Visibility = Visibility.Collapsed;
     }
 
     private void Refresh()

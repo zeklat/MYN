@@ -71,10 +71,17 @@ public static class AppDiscovery
             Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu)
         };
 
+        var enumOptions = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+
         foreach (var root in roots.Where(r => !string.IsNullOrWhiteSpace(r) && Directory.Exists(r)))
         {
             IEnumerable<string> files;
-            try { files = Directory.EnumerateFiles(root, "*.lnk", SearchOption.AllDirectories); }
+            try { files = Directory.EnumerateFiles(root, "*.lnk", enumOptions); }
             catch { continue; }
 
             foreach (var file in files)

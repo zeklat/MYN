@@ -53,12 +53,19 @@ public static class GameDiscovery
             Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)
         };
 
+        var enumOptions = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.ReparsePoint
+        };
+
         foreach (var root in shortcutRoots.Where(r => !string.IsNullOrWhiteSpace(r) && Directory.Exists(r)))
         {
             IEnumerable<string> files;
             try
             {
-                files = Directory.EnumerateFiles(root, "*.*", SearchOption.AllDirectories)
+                files = Directory.EnumerateFiles(root, "*.*", enumOptions)
                     .Where(f => f.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".url", StringComparison.OrdinalIgnoreCase));
             }
             catch { continue; }
@@ -250,7 +257,12 @@ public static class GameDiscovery
     {
         try
         {
-            var exes = Directory.EnumerateFiles(folder, "*.exe", SearchOption.AllDirectories)
+            var exes = Directory.EnumerateFiles(folder, "*.exe", new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                })
                 .Where(f =>
                 {
                     var n = Path.GetFileName(f).ToLowerInvariant();
