@@ -75,7 +75,7 @@ public partial class FeaturePage : Page
         {
             ExtraButton.Content = "Scan games";
             ExtraButton.Visibility = Visibility.Visible;
-            BuildFilterChips(new[] { "All", "Favorites", "PC", "Steam", "Other" });
+            BuildFilterChips(new[] { "All", "Favorites", "FPS", "RPG", "Action", "Battle Royale", "Survival", "Strategy", "Racing", "Sports", "Indie", "Launcher" });
         }
         else if (_feature == "Projects")
         {
@@ -329,18 +329,18 @@ public partial class FeaturePage : Page
         };
         launchBtn.Click += (_, _) => { _db.MarkAppOpened(app.Id); Launcher.Open(app.ExecutablePath); };
 
-        var catBtn = new System.Windows.Controls.Button
+        var locBtn = new System.Windows.Controls.Button
         {
-            Content = "Cat",
+            Content = "Folder",
             Height = 28,
-            Margin = new Thickness(5, 0, 0, 0),
-            Padding = new Thickness(8, 0, 8, 0),
+            Margin = new Thickness(4, 0, 0, 0),
+            Padding = new Thickness(7, 0, 7, 0),
             Style = (Style)FindResource("SecondaryButton"),
             FontSize = 11,
-            ToolTip = "Change category"
+            ToolTip = "Open file location in Explorer"
         };
-        catBtn.Click += (_, _) => CycleAppCategory(app);
-        Grid.SetColumn(catBtn, 1);
+        locBtn.Click += (_, _) => Launcher.RevealInExplorer(app.ExecutablePath);
+        Grid.SetColumn(locBtn, 1);
 
         var hideBtn = new System.Windows.Controls.Button
         {
@@ -362,7 +362,7 @@ public partial class FeaturePage : Page
         Grid.SetColumn(hideBtn, 2);
 
         actions.Children.Add(launchBtn);
-        actions.Children.Add(catBtn);
+        actions.Children.Add(locBtn);
         actions.Children.Add(hideBtn);
 
         stack.Children.Add(top);
@@ -397,6 +397,16 @@ public partial class FeaturePage : Page
         };
         star.Click += (_, _) => { app.IsFavorite = !app.IsFavorite; _db.UpdateApp(app); Refresh(); };
 
+        var loc = new System.Windows.Controls.Button
+        {
+            Content = "Open location",
+            Height = 30,
+            Margin = new Thickness(6, 0, 0, 0),
+            Style = (Style)FindResource("SecondaryButton"),
+            FontSize = 11.5
+        };
+        loc.Click += (_, _) => Launcher.RevealInExplorer(app.ExecutablePath);
+
         var launch = new System.Windows.Controls.Button
         {
             Content = "Launch",
@@ -408,6 +418,7 @@ public partial class FeaturePage : Page
         launch.Click += (_, _) => { _db.MarkAppOpened(app.Id); Launcher.Open(app.ExecutablePath); };
 
         btns.Children.Add(star);
+        btns.Children.Add(loc);
         btns.Children.Add(launch);
         Grid.SetColumn(btns, 2);
 
@@ -458,6 +469,9 @@ public partial class FeaturePage : Page
             var fav = new System.Windows.Controls.Button { Content = game.IsFavorite ? "★" : "☆", Width = 30, Height = 30, Style = (Style)FindResource("IconButton"), Foreground = (System.Windows.Media.Brush)FindResource(game.IsFavorite ? "Brush.Warning" : "Brush.Muted") };
             fav.Click += (_, _) => { game.IsFavorite = !game.IsFavorite; _db.UpdateGame(game); Refresh(); };
 
+            var loc = new System.Windows.Controls.Button { Content = "Open location", Height = 30, Margin = new Thickness(6, 0, 0, 0), Style = (Style)FindResource("SecondaryButton"), FontSize = 11.5 };
+            loc.Click += (_, _) => Launcher.RevealInExplorer(game.ExecutablePath);
+
             var play = new System.Windows.Controls.Button { Content = "Play", Height = 30, Margin = new Thickness(6, 0, 0, 0), Style = (Style)FindResource("PrimaryButton"), FontSize = 12 };
             play.Click += (_, _) => { _db.MarkGameOpened(game.Id); Launcher.Open(game.ExecutablePath); };
 
@@ -465,6 +479,7 @@ public partial class FeaturePage : Page
             del.Click += (_, _) => { _db.DeleteGame(game.Id); Refresh(); };
 
             btns.Children.Add(fav);
+            btns.Children.Add(loc);
             btns.Children.Add(play);
             btns.Children.Add(del);
             Grid.SetColumn(btns, 2);
