@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+.vs/
+TestResults/
+
+# Local SQLite database
+**/MYN/myn.db
+*.db
+*.db-shm
+*.db-wal
