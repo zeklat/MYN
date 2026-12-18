@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 using MYN.Models;
 
@@ -80,19 +81,11 @@ CREATE TABLE IF NOT EXISTS StartupEntries(Id INTEGER PRIMARY KEY AUTOINCREMENT,N
 
     private static void SeedDefaultFolders(SqliteConnection db)
     {
-        var defaults = new (string Name, string Path)[]
-        {
-            ("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.Desktop)),
-            ("Downloads", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")),
-            ("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
-            ("Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)),
-            ("Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)),
-            ("Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)),
-        };
+        var defaults = GetDefaultSystemFolders();
         using var tx = db.BeginTransaction();
         foreach (var (name, path) in defaults)
         {
-            if (string.IsNullOrWhiteSpace(path)) continue;
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) continue;
             using var cmd = db.CreateCommand();
             cmd.Transaction = tx;
             cmd.CommandText = "INSERT INTO FolderShortcuts(Name,Path,IsDefault) VALUES($name,$path,1)";
@@ -101,6 +94,85 @@ CREATE TABLE IF NOT EXISTS StartupEntries(Id INTEGER PRIMARY KEY AUTOINCREMENT,N
             cmd.ExecuteNonQuery();
         }
         tx.Commit();
+    }
+
+    public int EnsureDefaultSystemFolders()
+    {
+        int added = 0;
+        var defaults = GetDefaultSystemFolders();
+        lock (_lock)
+        {
+            using var db = Open();
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var check = db.CreateCommand())
+            {
+                check.CommandText = "SELECT Path FROM FolderShortcuts";
+                using var r = check.ExecuteReader();
+                while (r.Read()) existing.Add(r.GetString(0).TrimEnd('\\', '/'));
+            }
+            using var tx = db.BeginTransaction();
+            foreach (var (name, path) in defaults)
+            {
+                if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) continue;
+                var normalized = path.TrimEnd('\\', '/');
+                if (existing.Contains(normalized)) continue;
+                existing.Add(normalized);
+                using var cmd = db.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = "INSERT INTO FolderShortcuts(Name,Path,IsDefault) VALUES($name,$path,1)";
+                cmd.Parameters.AddWithValue("$name", name);
+                cmd.Parameters.AddWithValue("$path", path);
+                cmd.ExecuteNonQuery();
+                added++;
+            }
+            tx.Commit();
+        }
+        return added;
+    }
+
+    private static List<(string Name, string Path)> GetDefaultSystemFolders()
+    {
+        var list = new List<(string Name, string Path)>
+        {
+            ("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.Desktop)),
+            ("Downloads", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads")),
+            ("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)),
+            ("Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)),
+            ("Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)),
+            ("Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)),
+            ("User Home", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
+            ("Program Files", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)),
+            ("Program Files (x86)", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86))
+        };
+
+        try
+        {
+            foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
+            {
+                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Disk" : drive.VolumeLabel;
+                list.Add(($"{label} ({drive.Name.TrimEnd('\\')})", drive.RootDirectory.FullName));
+
+                var gamesDir = Path.Combine(drive.RootDirectory.FullName, "Games");
+                if (Directory.Exists(gamesDir))
+                    list.Add(($"Games ({drive.Name.TrimEnd('\\')})", gamesDir));
+            }
+        }
+        catch { }
+
+        try
+        {
+            using var steam = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Valve\Steam");
+            var steamPath = steam?.GetValue("SteamPath")?.ToString()?.Replace('/', Path.DirectorySeparatorChar);
+            if (!string.IsNullOrWhiteSpace(steamPath))
+            {
+                var common = Path.Combine(steamPath, "steamapps", "common");
+                if (Directory.Exists(common))
+                    list.Add(("Steam Games", common));
+            }
+        }
+        catch { }
+
+        return list;
     }
 
     public List<T> Query<T>(string sql, Func<SqliteDataReader, T> map, Action<SqliteParameterCollection>? parameters = null)

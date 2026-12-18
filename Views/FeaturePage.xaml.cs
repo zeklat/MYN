@@ -75,7 +75,12 @@ public partial class FeaturePage : Page
         {
             ExtraButton.Content = "Scan games";
             ExtraButton.Visibility = Visibility.Visible;
-            BuildFilterChips(new[] { "All", "Favorites", "FPS", "RPG", "Action", "Battle Royale", "Survival", "Strategy", "Racing", "Sports", "Indie", "Launcher" });
+            BuildFilterChips(new[] { "All", "Favorites", "PC", "Steam", "FPS", "RPG", "Action", "Battle Royale", "Survival", "Strategy", "Racing", "Sports", "Indie", "Launcher" });
+        }
+        else if (_feature == "Files")
+        {
+            ExtraButton.Content = "Detect folders";
+            ExtraButton.Visibility = Visibility.Visible;
         }
         else if (_feature == "Projects")
         {
@@ -150,6 +155,7 @@ public partial class FeaturePage : Page
         {
             var found = await Task.Run(AppDiscovery.Scan);
             await Task.Run(() => _db.SaveAppsBulk(found));
+            SubtitleText.Text = $"Scanned PC — {found.Count} apps detected ({_db.GetApps().Count} in library)";
         }
         finally
         {
@@ -168,6 +174,7 @@ public partial class FeaturePage : Page
         {
             var found = await Task.Run(GameDiscovery.Scan);
             await Task.Run(() => _db.SaveGamesBulk(found));
+            SubtitleText.Text = $"Scanned PC — {found.Count} games detected ({_db.GetGames().Count} in library)";
         }
         finally
         {
@@ -1075,6 +1082,14 @@ public partial class FeaturePage : Page
     {
         if (_feature == "Apps") await RescanAppsAsync();
         else if (_feature == "Games") await RescanGamesAsync();
+        else if (_feature == "Files")
+        {
+            var added = _db.EnsureDefaultSystemFolders();
+            SubtitleText.Text = added > 0
+                ? $"Added {added} detected Windows & drive folders"
+                : "All standard Windows, drive, and game folders are already saved";
+            Refresh();
+        }
     }
 
     private void CycleSort(object sender, RoutedEventArgs e)
