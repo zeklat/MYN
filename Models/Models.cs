@@ -69,6 +69,17 @@ public class CollectionItem
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public bool IsPinned { get; set; }
+    public int ItemCount { get; set; }
+}
+
+public class CollectionEntry
+{
+    public int Id { get; set; }
+    public int CollectionId { get; set; }
+    public string ItemType { get; set; } = "App"; // App, Game, Project, Folder
+    public string Title { get; set; } = "";
+    public string Path { get; set; } = "";
+    public int RefId { get; set; }
 }
 
 public class FolderShortcut
@@ -77,4 +88,24 @@ public class FolderShortcut
     public string Name { get; set; } = "";
     public string Path { get; set; } = "";
     public bool IsDefault { get; set; }
+}
+
+public class RecentActivityItem
+{
+    public string Name { get; set; } = "";
+    public string Kind { get; set; } = "App";
+    public string Path { get; set; } = "";
+    public DateTime LastOpened { get; set; }
+    public string TimeAgo
+    {
+        get
+        {
+            var diff = DateTime.Now - LastOpened;
+            if (diff.TotalMinutes < 1) return "Just now";
+            if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
+            if (diff.TotalHours < 24) return $"{(int)diff.TotalHours}h ago";
+            if (diff.TotalDays < 7) return $"{(int)diff.TotalDays}d ago";
+            return LastOpened.ToString("MMM d");
+        }
+    }
 }

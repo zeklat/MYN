@@ -1,21 +1,167 @@
-﻿<Window x:Class="MYN.MainWindow"
+<Window x:Class="MYN.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MYN — Personal Control Center" Height="760" Width="1180"
-        MinHeight="620" MinWidth="900" WindowStartupLocation="CenterScreen"
+        Title="MYN — Personal Control Center" Height="800" Width="1280"
+        MinHeight="640" MinWidth="960" WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/myn.ico"
         Background="{DynamicResource Brush.App}">
-  <Grid>
-    <Grid.ColumnDefinitions><ColumnDefinition x:Name="SidebarColumn" Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
-      <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <Grid Margin="18,20,14,16"><StackPanel x:Name="BrandPanel" Orientation="Horizontal"><Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Brush.Accent}"><TextBlock Text="M" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="White"/></Border><StackPanel Margin="10,0,0,0"><TextBlock Text="MYN" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}"/><TextBlock Text="Control center" FontSize="11" Foreground="{DynamicResource Brush.Muted}"/></StackPanel></StackPanel><Button x:Name="CollapseButton" HorizontalAlignment="Right" Width="34" Height="34" Content="‹" FontSize="20" Style="{StaticResource IconButton}" Click="ToggleSidebar"/></Grid>
-        <Button Grid.Row="1" Margin="14,0,14,14" Height="38" Style="{StaticResource SearchButton}" Click="OpenSearch"><StackPanel Orientation="Horizontal"><TextBlock Text="⌕" Margin="0,0,8,0"/><TextBlock x:Name="SearchLabel" Text="Search MYN"/></StackPanel></Button>
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="8,0"><StackPanel>
-          <Button Content="⌂  Home" Tag="Home" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="◫  Apps" Tag="Apps" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="◆  Games" Tag="Games" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="▣  Projects" Tag="Projects" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="✓  Tasks" Tag="Tasks" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="▤  Notes" Tag="Notes" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="◈  Collections" Tag="Collections" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="▱  Files" Tag="Files" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="▥  Analytics" Tag="Analytics" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="▢  Clipboard" Tag="Clipboard" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="⇩  Downloads" Tag="Downloads" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="↗  Startup" Tag="Startup" Style="{StaticResource NavButton}" Click="Navigate"/><Button Content="◉  System" Tag="System" Style="{StaticResource NavButton}" Click="Navigate"/>
-        </StackPanel></ScrollViewer>
-        <StackPanel Grid.Row="3" Margin="8,8,8,14"><Button Content="⚙  Settings" Tag="Settings" Style="{StaticResource NavButton}" Click="Navigate"/><Border Height="1" Background="{DynamicResource Brush.Border}" Margin="8,6"/><TextBlock x:Name="DateText" Margin="14,4,14,0" Foreground="{DynamicResource Brush.Muted}" FontSize="12"/><TextBlock Margin="14,3,14,4" Text="●  System ready" Foreground="{DynamicResource Brush.Muted}" FontSize="11"/></StackPanel>
-      </Grid>
-    </Border>
-    <Border Grid.Column="1" Padding="24"><Frame x:Name="MainFrame" NavigationUIVisibility="Hidden"/></Border>
-  </Grid>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}"
+                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <Grid Grid.Row="0" Margin="14,16,12,12">
+                    <StackPanel x:Name="BrandPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Brush.CardAlt}"
+                                BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="4">
+                            <Image Source="pack://application:,,,/Assets/logo.png" Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="MYN" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}"/>
+                            <TextBlock Text="Control Center" FontSize="10.5" Foreground="{DynamicResource Brush.Muted}"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="CollapseButton" HorizontalAlignment="Right" Width="30" Height="30"
+                            Content="‹" FontSize="18" Style="{StaticResource IconButton}"
+                            ToolTip="Toggle sidebar" Click="ToggleSidebar"/>
+                </Grid>
+
+                <!-- Quick Search Button -->
+                <Button x:Name="SearchBtn" Grid.Row="1" Margin="12,0,12,10" Height="34"
+                        Style="{StaticResource SearchButton}" Click="OpenSearch" ToolTip="Search MYN (Ctrl+K)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="SearchLabel" Text="Search MYN..." Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Navigation List -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="10,0">
+                    <StackPanel x:Name="NavStack">
+                        <TextBlock x:Name="GroupWorkspace" Text="WORKSPACE" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Muted}" Margin="10,6,0,4"/>
+                        <Button Tag="Home" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Home" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Apps" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Apps" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Games" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7FC;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Games" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Projects" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Projects" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Tasks" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Tasks" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Notes" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE70B;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Notes" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Collections" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE81E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Collections" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Files" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Files" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock x:Name="GroupSystem" Text="SYSTEM" FontSize="10" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Muted}" Margin="10,14,0,4"/>
+                        <Button Tag="Analytics" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Analytics" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Clipboard" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE77F;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Clipboard" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Downloads" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Downloads" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="Startup" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="Startup" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Tag="System" Style="{StaticResource NavButton}" Click="Navigate">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="System" Margin="8,0,0,0" VerticalAlignment="Center" Tag="Label"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Footer -->
+                <StackPanel Grid.Row="3" Margin="10,6,10,12">
+                    <Button x:Name="SettingsNavBtn" Tag="Settings" Style="{StaticResource NavButton}" Click="Navigate">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" Width="22" TextAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SettingsLabel" Text="Settings" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Height="1" Background="{DynamicResource Brush.Border}" Margin="6,8"/>
+                    <StackPanel x:Name="FooterMeta" Margin="10,0,10,2">
+                        <TextBlock x:Name="DateText" Foreground="{DynamicResource Brush.Muted}" FontSize="11.5"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource Brush.Success}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusText" Text="Tracking active" Margin="6,0,0,0"
+                                       Foreground="{DynamicResource Brush.Muted}" FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content Area -->
+        <Grid Grid.Column="1" Background="{DynamicResource Brush.App}">
+            <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden" Margin="20,16,20,16"/>
+        </Grid>
+    </Grid>
 </Window>

@@ -1,14 +1,153 @@
-<Page x:Class="MYN.Views.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="Transparent">
- <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
-  <Grid Margin="0,0,0,18"><StackPanel><TextBlock Text="Settings" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/><TextBlock Text="Control MYN privacy, monitoring and appearance" Margin="0,5,0,0" Foreground="{DynamicResource Brush.Muted}"/></StackPanel></Grid>
-  <TextBlock Text="Privacy &amp; Monitoring" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Activity tracking" Style="{StaticResource CardTitle}"/><TextBlock Text="Record active foreground applications while MYN is running" Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0"/></StackPanel><CheckBox x:Name="TrackingToggle" Grid.Column="1" VerticalAlignment="Center" Click="TrackingChanged"/></Grid></Border>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Clipboard history" Style="{StaticResource CardTitle}"/><TextBlock Text="Capture copied text locally. Images and files are never captured." Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0"/></StackPanel><CheckBox x:Name="ClipboardToggle" Grid.Column="1" VerticalAlignment="Center" Click="ClipboardChanged"/></Grid></Border>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Task notifications" Style="{StaticResource CardTitle}"/><TextBlock Text="Show native notifications for approaching task deadlines" Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0"/></StackPanel><CheckBox x:Name="NotificationsToggle" Grid.Column="1" VerticalAlignment="Center" Click="NotificationsChanged"/></Grid></Border>
-  <TextBlock Text="Application" Style="{StaticResource SectionTitle}" Margin="0,18,0,10"/>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Minimize to tray" Style="{StaticResource CardTitle}"/><TextBlock Text="Keep MYN available in the Windows notification area" Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0"/></StackPanel><CheckBox x:Name="TrayToggle" Grid.Column="1" VerticalAlignment="Center" Click="TrayChanged"/></Grid></Border>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Appearance" Style="{StaticResource CardTitle}"/><TextBlock Text="Choose the MYN interface theme" Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal"><Button Content="Light" Width="72" Height="34" Style="{StaticResource SecondaryButton}" Click="LightTheme"/><Button Content="Dark" Width="72" Height="34" Margin="8,0,0,0" Style="{StaticResource SecondaryButton}" Click="DarkTheme"/></StackPanel></Grid></Border>
-  <TextBlock Text="Local data" Style="{StaticResource SectionTitle}" Margin="0,18,0,10"/>
-  <Border Style="{StaticResource SettingsCard}"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Database location" Style="{StaticResource CardTitle}"/><TextBlock x:Name="DatabasePath" Foreground="{DynamicResource Brush.Muted}" Margin="0,5,0,0" TextWrapping="Wrap"/></StackPanel><Button Grid.Column="1" Content="Open folder" Width="110" Height="36" Style="{StaticResource SecondaryButton}" Click="OpenDatabaseFolder"/></Grid></Border>
- </StackPanel></ScrollViewer>
+<Page x:Class="MYN.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,0,10,20" MaxWidth="920" HorizontalAlignment="Left">
+
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Personalize MYN appearance, privacy, monitoring, and local data"
+                       Style="{StaticResource PageSubtitle}" Margin="0,3,0,20"/>
+
+            <!-- Appearance -->
+            <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" Margin="2,0,0,8"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Theme" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Switch between Dark, Light, or follow Windows system theme" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ThemeDarkBtn" Content="Dark" Width="68" Height="32" Style="{StaticResource SecondaryButton}" Click="DarkTheme"/>
+                        <Button x:Name="ThemeLightBtn" Content="Light" Width="68" Height="32" Margin="6,0,0,0" Style="{StaticResource SecondaryButton}" Click="LightTheme"/>
+                        <Button x:Name="ThemeSystemBtn" Content="System" Width="74" Height="32" Margin="6,0,0,0" Style="{StaticResource SecondaryButton}" Click="SystemTheme"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Accent color" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Choose the primary highlight color across MYN" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <StackPanel x:Name="AccentSwatches" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Privacy & Monitoring -->
+            <TextBlock Text="Privacy &amp; Monitoring" Style="{StaticResource SectionTitle}" Margin="2,18,0,8"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Activity tracking" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Track active foreground apps locally to power the Analytics page" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="TrackingToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Click="TrackingChanged"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Clipboard history" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Optional local text capture. Copied text may contain sensitive data." Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="ClipboardToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Click="ClipboardChanged"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Task notifications" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Show native Windows notifications for upcoming task deadlines" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="NotificationsToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Click="NotificationsChanged"/>
+                </Grid>
+            </Border>
+
+            <!-- Application -->
+            <TextBlock Text="Application" Style="{StaticResource SectionTitle}" Margin="2,18,0,8"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Minimize to system tray" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Keep MYN running in the notification area when closing the window" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="TrayToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Click="TrayChanged"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Start with Windows" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Launch MYN automatically when you sign in to your PC" Style="{StaticResource MutedLabel}" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <CheckBox x:Name="StartupToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Click="StartupChanged"/>
+                </Grid>
+            </Border>
+
+            <!-- Local Data -->
+            <TextBlock Text="Local Data" Style="{StaticResource SectionTitle}" Margin="2,18,0,8"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="SQLite database location" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="DatabasePath" Style="{StaticResource MutedLabel}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Open folder" Height="32" Style="{StaticResource SecondaryButton}" Click="OpenDatabaseFolder"/>
+                        <Button Content="Backup" Height="32" Margin="6,0,0,0" Style="{StaticResource SecondaryButton}" Click="BackupDatabase"/>
+                        <Button Content="Restore" Height="32" Margin="6,0,0,0" Style="{StaticResource SecondaryButton}" Click="RestoreDatabase"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- About -->
+            <TextBlock Text="About" Style="{StaticResource SectionTitle}" Margin="2,18,0,8"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="MYN — Personal Control Center" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}"/>
+                    <TextBlock Text="Version 2.0  •  100% Offline &amp; Local  •  C# / WPF / SQLite" Style="{StaticResource MutedLabel}" Margin="0,4,0,0"/>
+                    <TextBlock Text="Your private Windows desktop environment bringing apps, games, projects, tasks, notes, files, and PC insights into one fast, unified space."
+                               Style="{StaticResource MutedLabel}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
 </Page>

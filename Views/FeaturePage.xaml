@@ -1,7 +1,165 @@
-<Page x:Class="MYN.Views.FeaturePage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="Transparent">
-  <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-    <Grid Grid.Row="0"><StackPanel><TextBlock x:Name="TitleText" FontSize="30" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/><TextBlock x:Name="SubtitleText" Text="Browse and manage your PC" Margin="0,5,0,0" Foreground="{DynamicResource Brush.Muted}"/></StackPanel><Button x:Name="PrimaryButton" HorizontalAlignment="Right" Width="140" Height="38" Style="{StaticResource PrimaryButton}" Click="PrimaryAction"/></Grid>
-    <Grid Grid.Row="1" Margin="0,16,0,12"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" TextChanged="SearchChanged"/><Button Grid.Column="1" x:Name="SecondaryButton" Width="140" Height="38" Margin="10,0,0,0" Style="{StaticResource SecondaryButton}" Click="SecondaryAction"/></Grid>
-    <Border Grid.Row="2" CornerRadius="14" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"><Grid><ListBox x:Name="ItemsList" Margin="8" Padding="2" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="ItemsListDoubleClick"><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Margin" Value="0,2"/><Setter Property="Padding" Value="0"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Row" Margin="2" Padding="12" CornerRadius="10" Background="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.CardHover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle><ListBox.ItemTemplate><DataTemplate><DockPanel><Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource Brush.AccentSoft}"><TextBlock Text="◆" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/></Border><StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding}" Foreground="{DynamicResource Brush.Text}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></DockPanel></DataTemplate></ListBox.ItemTemplate></ListBox><TextBlock x:Name="EmptyText" Text="No items found" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{DynamicResource Brush.Muted}" FontSize="16"/></Grid></Border>
-  </Grid>
+<Page x:Class="MYN.Views.FeaturePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent">
+    <Grid Margin="4,0,8,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock x:Name="TitleText" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="SubtitleText" Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="ExtraButton" Height="36" Margin="0,0,8,0"
+                        Style="{StaticResource SecondaryButton}" Visibility="Collapsed" Click="ExtraAction"/>
+                <Button x:Name="PrimaryButton" Height="36"
+                        Style="{StaticResource PrimaryButton}" Click="PrimaryAction"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Search + Toolbar -->
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox" Style="{StaticResource SearchBox}" TextChanged="SearchChanged"/>
+            <StackPanel x:Name="ToolbarRight" Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
+                <Button x:Name="SortButton" Height="36" Style="{StaticResource SecondaryButton}"
+                        Visibility="Collapsed" Margin="0,0,8,0" Click="CycleSort"/>
+                <Button x:Name="ViewToggleButton" Height="36" Style="{StaticResource SecondaryButton}"
+                        Visibility="Collapsed" Click="ToggleViewMode"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Filter Chips -->
+        <WrapPanel x:Name="FilterPanel" Grid.Row="2" Margin="0,0,0,6" Visibility="Collapsed"/>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="3">
+            <!-- Standard Card Scroll View (Apps Grid, Games, Projects, Tasks, Files, Search) -->
+            <Border x:Name="StandardContainer" CornerRadius="12" Background="{DynamicResource Brush.Card}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                <Grid>
+                    <ScrollViewer x:Name="ItemsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12">
+                        <Grid>
+                            <StackPanel x:Name="ListHost"/>
+                            <WrapPanel x:Name="GridHost" Visibility="Collapsed"/>
+                        </Grid>
+                    </ScrollViewer>
+                    <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock x:Name="EmptyIcon" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="28"
+                                   Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="EmptyText" Text="No items found" FontSize="14.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="EmptySubText" FontSize="12" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel x:Name="LoadingPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock x:Name="LoadingText" Text="Scanning your PC..." FontSize="14" FontWeight="Medium"
+                                   Foreground="{DynamicResource Brush.Muted}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Split Master-Detail View (Notes & Collections) -->
+            <Grid x:Name="SplitContainer" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="290"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left List -->
+                <Border Grid.Column="0" CornerRadius="12" Background="{DynamicResource Brush.Card}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                        <StackPanel x:Name="MasterListPanel"/>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Right Detail -->
+                <Border Grid.Column="2" CornerRadius="12" Background="{DynamicResource Brush.Card}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="18">
+                    <Grid>
+                        <!-- Note Editor -->
+                        <Grid x:Name="NoteEditorPanel" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="NoteTitleBox" FontSize="20" FontWeight="Bold"
+                                         Background="Transparent" BorderThickness="0"
+                                         Foreground="{DynamicResource Brush.Text}"
+                                         CaretBrush="{DynamicResource Brush.Accent}"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button x:Name="NotePinBtn" Content="Pin" Height="30" Margin="0,0,6,0"
+                                            Style="{StaticResource SecondaryButton}" Click="TogglePinNote"/>
+                                    <Button Content="Delete" Height="30" Style="{StaticResource DangerButton}" Click="DeleteCurrentNote"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock x:Name="NoteMetaText" Grid.Row="1" FontSize="11.5"
+                                       Foreground="{DynamicResource Brush.Muted}" Margin="2,0,0,10"/>
+                            <TextBox x:Name="NoteContentBox" Grid.Row="2" AcceptsReturn="True" AcceptsTab="True"
+                                     TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                     FontSize="13.5" Padding="12"
+                                     Background="{DynamicResource Brush.InputBg}"
+                                     Foreground="{DynamicResource Brush.Text}"
+                                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                     CaretBrush="{DynamicResource Brush.Accent}"/>
+                            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                <TextBlock x:Name="NoteSaveStatus" VerticalAlignment="Center" Margin="0,0,12,0"
+                                           FontSize="12" Foreground="{DynamicResource Brush.Success}"/>
+                                <Button Content="Save note" Height="34" Style="{StaticResource PrimaryButton}" Click="SaveCurrentNote"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Collection Detail -->
+                        <Grid x:Name="CollectionDetailPanel" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock x:Name="ColDetailTitle" FontSize="20" FontWeight="Bold"
+                                               Foreground="{DynamicResource Brush.Text}"/>
+                                    <TextBlock x:Name="ColDetailDesc" FontSize="12.5" Margin="0,3,0,0"
+                                               Foreground="{DynamicResource Brush.Muted}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="+ Add App" Height="30" Margin="0,0,6,0"
+                                            Style="{StaticResource SecondaryButton}" Click="AddAppToCollection"/>
+                                    <Button Content="+ Add Folder" Height="30" Margin="0,0,6,0"
+                                            Style="{StaticResource SecondaryButton}" Click="AddFolderToCollection"/>
+                                    <Button Content="Delete" Height="30" Style="{StaticResource DangerButton}" Click="DeleteCurrentCollection"/>
+                                </StackPanel>
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="ColEntriesPanel"/>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <TextBlock x:Name="DetailPlaceholder" Text="Select an item on the left or create a new one."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontSize="13.5" Foreground="{DynamicResource Brush.Muted}"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
 </Page>
